@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="vegetables.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('VEGETABLES', this)" coords="417,139,1165,257" shape="rect">
+    <area onclick="speak('SWISS CHARD', this)" coords="378,418,78,551" shape="rect">
+    <area onclick="speak('MUSHROOM', this)" coords="384,508,671,618" shape="rect">
+    <area onclick="speak('TOMATO', this)" coords="588,438,959,505" shape="rect">
+    <area onclick="speak('ONION', this)" coords="859,511,1152,576" shape="rect">
+    <area onclick="speak('GREEN BEAN', this)" coords="1076,595,1367,703" shape="rect">
+    <area onclick="speak('OLIVE', this)" coords="625,635,886,717" shape="rect">
+    <area onclick="speak('CARROT', this)" coords="462,727,768,804" shape="rect">
+    <area onclick="speak('BELL PEPPER', this)" coords="349,697,66,798" shape="rect">
+    <area onclick="speak('LETTUCE', this)" coords="848,782,1149,836" shape="rect">
+    <area onclick="speak('EGGPLANT', this)" coords="565,813,843,928" shape="rect">
+    <area onclick="speak('GARLIC', this)" coords="1066,721,1352,778" shape="rect">
+    <area onclick="speak('CHILLIES', this)" coords="855,854,1151,922" shape="rect">
+    <area onclick="speak('BEETROOT', this)" coords="549,876,210,948" shape="rect">
+    <area onclick="speak('CELERY', this)" coords="318,1112,82,1047" shape="rect">
+    <area onclick="speak('ZUCCHINI', this)" coords="333,1017,619,1087" shape="rect">
+    <area onclick="speak('PUMPKIN', this)" coords="840,1101,515,1167" shape="rect">
+    <area onclick="speak('BROCCOLI', this)" coords="997,1087,1351,1163" shape="rect">
+    <area onclick="speak('CUCUMBER', this)" coords="1069,1300,699,1239" shape="rect">
+    <area onclick="speak('CAULIFLOWER', this)" coords="518,1328,63,1399" shape="rect">
+    <area onclick="speak('LEEK', this)" coords="345,1418,500,1554" shape="rect">
+    <area onclick="speak('SPINACH', this)" coords="510,1433,731,1540" shape="rect">
+    <area onclick="speak('LEMON', this)" coords="739,1524,989,1588" shape="rect">
+    <area onclick="speak('SWEET POTATO', this)" coords="1009,1613,1330,1480" shape="rect">
+    <area onclick="speak('BITTER', this)" coords="869,1714,1076,1849" shape="rect">
+    <area onclick="speak('CORN', this)" coords="856,1700,698,1820" shape="rect">
+    <area onclick="speak('FENNEL', this)" coords="465,1844,665,1723" shape="rect">
+    <area onclick="speak('ARTICHOKE', this)" coords="450,1716,141,1846" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
